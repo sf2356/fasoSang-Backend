@@ -1,5 +1,6 @@
 package felixDEV.fasoSang.dto.request;
 
+import felixDEV.fasoSang.model.enums.GroupeSanguin;
 import felixDEV.fasoSang.model.enums.Role;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -16,7 +17,7 @@ import java.time.LocalDate;
 @AllArgsConstructor
 public class InscriptionRequest {
 
-    //Les champs pour l'inscription
+    // ====== Champs Utilisateur ======
     @Email(message = "Email invalide")
     @NotBlank(message = "L'email est obligatoire")
     private String email;
@@ -37,7 +38,7 @@ public class InscriptionRequest {
 
     private Role role = Role.DONNEUR;
 
-    // Donneur fields (required if role == DONNEUR)
+    // ====== Champs Donneur (si role = DONNEUR) ======
     private GroupeSanguin groupeSanguin;
 
     @DecimalMin(value = "50.0", message = "Le poids minimum est de 50 kg")
@@ -46,7 +47,13 @@ public class InscriptionRequest {
     @Past(message = "La date de naissance doit être dans le passé")
     private LocalDate dateNaissance;
 
-    // Geolocalisation fields
+    // ====== Champs Centre (si role = CENTRE) ======
+    private String nomCentre;
+    private String adresseCentre;
+    private String telephoneCentre;
+    private String emailContact;
+
+    // ====== Localisation ======
     private BigDecimal latitude;
     private BigDecimal longitude;
     private String adresse;
@@ -54,11 +61,5 @@ public class InscriptionRequest {
     private String province;
     private String ville;
     private String commune;
-
-    // Centre fields (required if role == CENTRE)
-    private String nomCentre;
-    private String adresseCentre;
-    private String telephoneCentre;
-    private String emailContact;
 
 }

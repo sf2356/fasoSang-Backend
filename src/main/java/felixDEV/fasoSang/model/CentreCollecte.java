@@ -1,4 +1,58 @@
 package felixDEV.fasoSang.model;
 
+import jakarta.persistence.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.math.BigDecimal;
+
+@Entity
+@Table(name = "centre_collecte")
+@Data
+@Builder
+@NoArgsConstructor
+@AllArgsConstructor
 public class CentreCollecte {
+
+    @Id
+    private Long id;
+
+    @OneToOne
+    @MapsId
+    @JoinColumn(name = "id")
+    private Utilisateur utilisateur;
+
+    @Column(nullable = false, length = 100)
+    private String nom;
+
+    @Column(nullable = false, columnDefinition = "TEXT")
+    private String adresse;
+
+    @Column(length = 20)
+    private String telephone;
+
+    @Column(name = "email_contact", length = 100)
+    private String emailContact;
+
+    @Column(precision = 10, scale = 8)
+    private BigDecimal latitude;
+
+    @Column(precision = 11, scale = 8)
+    private BigDecimal longitude;
+
+    @Column(length = 50)
+    private String region;
+
+    @Column(length = 50)
+    private String province;
+
+    @Column(length = 50)
+    private String ville;
+
+    @Column(name = "capacite_stockage")
+    private Integer capaciteStockage = 0;
+
+    private boolean actif = true;
 }
