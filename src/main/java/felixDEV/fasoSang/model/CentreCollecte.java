@@ -17,6 +17,7 @@ import java.math.BigDecimal;
 public class CentreCollecte {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
     @OneToOne
