@@ -20,7 +20,6 @@ public class CentreCollecte {
     private Long id;
 
     @OneToOne
-    @MapsId
     @JoinColumn(name = "id")
     private Utilisateur utilisateur;
 

@@ -2,11 +2,11 @@ package felixDEV.fasoSang.dto.request;
 
 import felixDEV.fasoSang.model.enums.GroupeSanguin;
 import felixDEV.fasoSang.model.enums.Role;
+import jakarta.validation.constraints.*;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.hibernate.annotations.processing.Pattern;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;

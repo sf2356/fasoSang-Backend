@@ -3,11 +3,13 @@ package felixDEV.fasoSang.model;
 import felixDEV.fasoSang.model.enums.GroupeSanguin;
 import felixDEV.fasoSang.model.enums.NiveauUrgence;
 import jakarta.persistence.*;
+import jakarta.validation.constraints.Future;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotNull;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
 import lombok.Data;
 import lombok.NoArgsConstructor;
-import org.antlr.v4.runtime.misc.NotNull;
 
 import java.time.LocalDateTime;
 

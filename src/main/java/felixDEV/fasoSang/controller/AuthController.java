@@ -1,8 +1,11 @@
 package felixDEV.fasoSang.controller;
 
 import felixDEV.fasoSang.dto.request.InscriptionRequest;
+import felixDEV.fasoSang.dto.request.LoginRequest;
+import felixDEV.fasoSang.dto.response.ApiResponse;
 import felixDEV.fasoSang.dto.response.AuthResponse;
 import felixDEV.fasoSang.service.AuthService;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -32,6 +35,21 @@ public class AuthController {
                 .body(ApiResponse.<AuthResponse>builder()
                         .success(true)
                         .message("Inscription réussie")
+                        .data(response)
+                        .timestamp(LocalDateTime.now().toString())
+                        .build());
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<ApiResponse<AuthResponse>> login(
+            @Valid @RequestBody LoginRequest request) {
+
+        AuthResponse response = authService.login(request);
+
+        return ResponseEntity.ok(
+                ApiResponse.<AuthResponse>builder()
+                        .success(true)
+                        .message("Connexion réussie")
                         .data(response)
                         .timestamp(LocalDateTime.now().toString())
                         .build());
