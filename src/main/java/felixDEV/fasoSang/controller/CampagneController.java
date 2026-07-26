@@ -19,10 +19,10 @@ import java.util.List;
 @RestController
 @RequestMapping("/campagnes")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class CampagneController {
 
     private final CampagneService campagneService;
+    private final felixDEV.fasoSang.service.CentreCollecteService centreCollecteService;
 
     /**
      * Crée une nouvelle campagne
@@ -42,6 +42,18 @@ public class CampagneController {
                         .data(response)
                         .timestamp(LocalDateTime.now().toString())
                         .build());
+    }
+    /**
+     * Recuperer toute les campagnes
+     * get
+     */
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<CampagneResponse>>> getAllCampagnes() {
+        List<CampagneResponse> responses = campagneService.getAllCampagnes();
+        return ResponseEntity.ok(
+                ApiResponse.<List<CampagneResponse>>builder()
+                        .success(true).message("Campagnes récupérées avec succès")
+                        .data(responses).timestamp(LocalDateTime.now().toString()).build());
     }
 
     /**
@@ -205,13 +217,31 @@ public class CampagneController {
     }
 
     /**
+     * AJOUT (exigence du sujet "Rappels de campagnes") :
+     * envoie un rappel (notification en base + email) aux donneurs éligibles.
+     * POST /api/campagnes/{id}/rappel — rôles CENTRE / ADMIN
+     */
+    @PostMapping("/{id}/rappel")
+    public ResponseEntity<ApiResponse<Integer>> envoyerRappel(@PathVariable Long id) {
+        int notifies = campagneService.envoyerRappel(id);
+
+        return ResponseEntity.ok(
+                ApiResponse.<Integer>builder()
+                        .success(true)
+                        .message(notifies + " donneur(s) notifié(s) pour la campagne")
+                        .data(notifies)
+                        .timestamp(LocalDateTime.now().toString())
+                        .build());
+    }
+
+    /**
      * Récupère l'ID du centre à partir de l'utilisateur connecté
      */
+    // CORRECTION: l'ancienne version renvoyait toujours l'ID factice 1L,
+    // donc toutes les campagnes étaient créées au nom du centre n°1.
     private Long getCentreIdFromCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
-        // Dans une implémentation réelle, on récupère le centre via un service
-        // Pour l'exemple, on retourne un ID factice
-        return 1L;
+        return centreCollecteService.getCentreEntityByEmail(email).getId();
     }
 }

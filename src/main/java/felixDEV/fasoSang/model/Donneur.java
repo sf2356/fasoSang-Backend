@@ -24,8 +24,10 @@ public class Donneur {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne
-    @JoinColumn(name = "id")
+    // CORRECTION: @JoinColumn(name = "id") entrait en conflit avec la clé primaire
+    // (colonne "id" mappée deux fois). On utilise une vraie colonne FK "utilisateur_id".
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "utilisateur_id", nullable = false, unique = true)
     private Utilisateur utilisateur;
 
     @Enumerated(EnumType.STRING)
@@ -78,9 +80,10 @@ public class Donneur {
     @PrePersist
     @PreUpdate
     protected void calculateAgeAndNextDon() {
-        // Calcul de l'âge
+        // CORRECTION: le calcul (année - année) surestimait l'âge tant que
+        // l'anniversaire n'était pas passé. java.time.Period donne l'âge exact.
         if (dateNaissance != null) {
-            this.age = LocalDate.now().getYear() - dateNaissance.getYear();
+            this.age = java.time.Period.between(dateNaissance, LocalDate.now()).getYears();
             if (this.age < 18) {
                 throw new IllegalStateException("Le donneur doit avoir au moins 18 ans");
             }

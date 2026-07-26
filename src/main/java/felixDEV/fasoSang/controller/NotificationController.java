@@ -1,7 +1,7 @@
 package felixDEV.fasoSang.controller;
 
 import felixDEV.fasoSang.dto.response.ApiResponse;
-import felixDEV.fasoSang.model.Notification;
+import felixDEV.fasoSang.dto.response.NotificationResponse;
 import felixDEV.fasoSang.service.NotificationService;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -15,22 +15,22 @@ import java.util.List;
 @RestController
 @RequestMapping("/notifications")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class NotificationController {
 
     private final NotificationService notificationService;
+    private final felixDEV.fasoSang.service.DonneurService donneurService;
 
     /**
      * Récupère les notifications du donneur connecté
      * GET /api/notifications/me
      */
     @GetMapping("/me")
-    public ResponseEntity<ApiResponse<List<Notification>>> getMesNotifications() {
+    public ResponseEntity<ApiResponse<List<NotificationResponse>>> getMesNotifications() {
         Long donneurId = getDonneurIdFromCurrentUser();
-        List<Notification> notifications = notificationService.getNotificationsByDonneur(donneurId);
+        List<NotificationResponse> notifications = notificationService.getNotificationsByDonneur(donneurId);
 
         return ResponseEntity.ok(
-                ApiResponse.<List<Notification>>builder()
+                ApiResponse.<List<NotificationResponse>>builder()
                         .success(true)
                         .message("Notifications récupérées avec succès")
                         .data(notifications)
@@ -43,12 +43,12 @@ public class NotificationController {
      * GET /api/notifications/me/non-lues
      */
     @GetMapping("/me/non-lues")
-    public ResponseEntity<ApiResponse<List<Notification>>> getMesNotificationsNonLues() {
+    public ResponseEntity<ApiResponse<List<NotificationResponse>>> getMesNotificationsNonLues() {
         Long donneurId = getDonneurIdFromCurrentUser();
-        List<Notification> notifications = notificationService.getNotificationsNonLues(donneurId);
+        List<NotificationResponse> notifications = notificationService.getNotificationsNonLues(donneurId);
 
         return ResponseEntity.ok(
-                ApiResponse.<List<Notification>>builder()
+                ApiResponse.<List<NotificationResponse>>builder()
                         .success(true)
                         .message("Notifications non lues récupérées avec succès")
                         .data(notifications)
@@ -110,10 +110,11 @@ public class NotificationController {
     /**
      * Récupère l'ID du donneur à partir de l'utilisateur connecté
      */
+    // CORRECTION: l'ancienne version renvoyait toujours l'ID factice 1L,
+    // donc chaque donneur lisait les notifications du donneur n°1.
     private Long getDonneurIdFromCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
-        // Dans une implémentation réelle, on récupère le donneur via un service
-        return 1L;
+        return donneurService.getDonneurEntityByEmail(email).getId();
     }
 }

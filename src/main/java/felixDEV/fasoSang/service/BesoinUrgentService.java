@@ -23,6 +23,9 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+// CORRECTION: transaction en lecture par defaut pour permettre le chargement
+// des relations LAZY pendant le mapping vers les DTO (open-in-view=false).
+@Transactional(readOnly = true)
 public class BesoinUrgentService {
 
     private final BesoinUrgentRepository besoinUrgentRepository;
@@ -137,7 +140,7 @@ public class BesoinUrgentService {
      * Compte le nombre de besoins urgents actifs
      */
     public long countBesoinsUrgentsActifs() {
-        return besoinUrgentRepository.findByActifTrue().size();
+        return besoinUrgentRepository.countByActifTrue();
     }
 
     /**

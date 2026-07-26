@@ -10,7 +10,8 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
-public interface CampagneRepository extends JpaRepository<Campagne, Integer> {
+// CORRECTION: l'ID de l'entité Campagne est de type Long, pas Integer.
+public interface CampagneRepository extends JpaRepository<Campagne, Long> {
 
 
     // Recherche par centre
@@ -20,8 +21,10 @@ public interface CampagneRepository extends JpaRepository<Campagne, Integer> {
     // Recherche par statut
     List<Campagne> findByStatut(StatutCampagne statut);
 
-    //Rechercher une campagne par son ID
-    Optional<Campagne> findById(Long id);
+    // CORRECTION: méthode utilisée par StatistiqueService mais jamais déclarée (erreur de compilation)
+    List<Campagne> findByCentreIdAndStatut(Long centreId, StatutCampagne statut);
+
+    long countByStatut(StatutCampagne statut);
 
     // Recherche par date
     List<Campagne> findByDateDebutAfter(LocalDateTime date);

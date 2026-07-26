@@ -14,16 +14,14 @@ import java.time.LocalDateTime;
 import java.util.List;
 import java.util.Optional;
 
+// CORRECTION: l'ID de l'entité BesoinUrgent est de type Long, pas Integer.
+// La redéclaration manuelle de findById(Long) devient inutile.
 @Repository
-public interface BesoinUrgentRepository extends JpaRepository<BesoinUrgent, Integer> {
+public interface BesoinUrgentRepository extends JpaRepository<BesoinUrgent, Long> {
 
     // Besoins urgents actifs
     List<BesoinUrgent> findByActifTrue();
     List<BesoinUrgent> findByActifTrueOrderByUrgenceDesc();
-
-    //Recuperer un Besoin par son ID
-    Optional<BesoinUrgent> findById(Long id);
-
 
     // Par centre
     List<BesoinUrgent> findByCentreIdAndActifTrue(Long centreId);
@@ -34,8 +32,11 @@ public interface BesoinUrgentRepository extends JpaRepository<BesoinUrgent, Inte
     // Besoins urgents expirés
     List<BesoinUrgent> findByDateExpirationBeforeAndActifTrue(LocalDateTime date);
 
-    // Besoins urgents par niveau
-    List<BesoinUrgent> findByUrgenceAndActifTrue(String urgence);
+    // CORRECTION: le champ "urgence" est de type NiveauUrgence (enum), pas String.
+    List<BesoinUrgent> findByUrgenceAndActifTrue(felixDEV.fasoSang.model.enums.NiveauUrgence urgence);
+
+    long countByActifTrue();
+    long countByUrgenceAndActifTrue(felixDEV.fasoSang.model.enums.NiveauUrgence urgence);
 
     // Désactiver les besoins expirés
     @Modifying
