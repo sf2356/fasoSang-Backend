@@ -89,6 +89,14 @@ public class CampagneService {
                 .map(this::mapToResponse)
                 .collect(Collectors.toList());
     }
+    /**
+     * Récupère toutes les campagnes
+     */
+    public List<CampagneResponse> getAllCampagnes() {
+        return campagneRepository.findAll().stream()
+                .map(this::mapToResponse)
+                .collect(Collectors.toList());
+    }
 
     /**
      * Récupère toutes les campagnes par statut

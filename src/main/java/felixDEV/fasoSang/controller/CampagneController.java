@@ -43,6 +43,18 @@ public class CampagneController {
                         .timestamp(LocalDateTime.now().toString())
                         .build());
     }
+    /**
+     * Recuperer toute les campagnes
+     * get
+     */
+    @GetMapping
+    public ResponseEntity<ApiResponse<List<CampagneResponse>>> getAllCampagnes() {
+        List<CampagneResponse> responses = campagneService.getAllCampagnes();
+        return ResponseEntity.ok(
+                ApiResponse.<List<CampagneResponse>>builder()
+                        .success(true).message("Campagnes récupérées avec succès")
+                        .data(responses).timestamp(LocalDateTime.now().toString()).build());
+    }
 
     /**
      * Récupère toutes les campagnes du centre connecté
