@@ -91,6 +91,11 @@ public interface DonRepository extends JpaRepository<Don, Long> {
     long countByDonneurId(Long donneurId);
 
     /**
+     * AJOUT: compte les dons d'une campagne (pour CampagneResponse.donneursEnregistres)
+     */
+    long countByCampagneId(Long campagneId);
+
+    /**
      * Compte les dons d'un donneur par statut
      */
     long countByDonneurIdAndStatut(Long donneurId, StatutDon statut);

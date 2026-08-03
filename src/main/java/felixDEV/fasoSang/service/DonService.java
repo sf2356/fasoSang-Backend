@@ -28,6 +28,9 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+// CORRECTION: transaction en lecture par defaut pour permettre le chargement
+// des relations LAZY pendant le mapping vers les DTO (open-in-view=false).
+@Transactional(readOnly = true)
 public class DonService {
 
     private final DonRepository donRepository;
@@ -89,14 +92,18 @@ public class DonService {
      * Valide les règles médicales avant un don
      */
     private void validateDonMedicalRules(Donneur donneur) {
+        // CORRECTION: donneur.getAge() (Integer) pouvait être null => NullPointerException.
+        // On recalcule l'âge exact à partir de la date de naissance.
+        int age = computeAge(donneur);
+
         // Règle 1: Âge minimum 18 ans
-        if (donneur.getAge() < 18) {
-            throw new InvalidDonException("Le donneur doit avoir au moins 18 ans (âge actuel: " + donneur.getAge() + " ans)");
+        if (age < 18) {
+            throw new InvalidDonException("Le donneur doit avoir au moins 18 ans (âge actuel: " + age + " ans)");
         }
 
         // Règle 2: Âge maximum (généralement 65 ans)
-        if (donneur.getAge() > 65) {
-            throw new InvalidDonException("Le donneur ne doit pas dépasser 65 ans (âge actuel: " + donneur.getAge() + " ans)");
+        if (age > 65) {
+            throw new InvalidDonException("Le donneur ne doit pas dépasser 65 ans (âge actuel: " + age + " ans)");
         }
 
         // Règle 3: Poids minimum 50 kg
@@ -361,12 +368,13 @@ public class DonService {
                 .orElseThrow(() -> new ResourceNotFoundException("Donneur non trouvé avec l'ID: " + donneurId));
 
         Map<String, String> motifs = new LinkedHashMap<>();
+        int age = computeAge(donneur);
 
-        if (donneur.getAge() < 18) {
-            motifs.put("age", "Âge minimum requis: 18 ans (actuel: " + donneur.getAge() + " ans)");
+        if (age < 18) {
+            motifs.put("age", "Âge minimum requis: 18 ans (actuel: " + age + " ans)");
         }
-        if (donneur.getAge() > 65) {
-            motifs.put("age_max", "Âge maximum: 65 ans (actuel: " + donneur.getAge() + " ans)");
+        if (age > 65) {
+            motifs.put("age_max", "Âge maximum: 65 ans (actuel: " + age + " ans)");
         }
         if (donneur.getPoids().doubleValue() < 50) {
             motifs.put("poids", "Poids minimum requis: 50 kg (actuel: " + donneur.getPoids() + " kg)");
@@ -383,6 +391,13 @@ public class DonService {
         }
 
         return motifs;
+    }
+
+    private int computeAge(Donneur donneur) {
+        if (donneur.getDateNaissance() != null) {
+            return java.time.Period.between(donneur.getDateNaissance(), LocalDate.now()).getYears();
+        }
+        return donneur.getAge() != null ? donneur.getAge() : 0;
     }
 
     // ====== Mapping ======

@@ -75,6 +75,31 @@ public class GlobalExceptionHandler {
                         .build());
     }
 
+    // CORRECTION: sans ce handler, AccessDeniedException (droits insuffisants)
+    // était avalée par le handler générique et renvoyait 500 au lieu de 403.
+    @ExceptionHandler(org.springframework.security.access.AccessDeniedException.class)
+    public ResponseEntity<ApiResponse<Void>> handleAccessDenied(
+            org.springframework.security.access.AccessDeniedException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiResponse.<Void>builder()
+                        .success(false)
+                        .message("Accès refusé: vous n'avez pas les droits nécessaires")
+                        .timestamp(LocalDateTime.now().toString())
+                        .build());
+    }
+
+    // CORRECTION: les règles métier levées dans les entités (ex: âge < 18 ans
+    // dans Donneur.@PrePersist) renvoyaient 500 au lieu de 400.
+    @ExceptionHandler(IllegalStateException.class)
+    public ResponseEntity<ApiResponse<Void>> handleIllegalState(IllegalStateException ex) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiResponse.<Void>builder()
+                        .success(false)
+                        .message(ex.getMessage())
+                        .timestamp(LocalDateTime.now().toString())
+                        .build());
+    }
+
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ApiResponse<Void>> handleGeneralException(Exception ex) {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR)

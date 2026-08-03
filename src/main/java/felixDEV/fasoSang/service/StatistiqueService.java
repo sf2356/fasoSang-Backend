@@ -3,12 +3,10 @@ package felixDEV.fasoSang.service;
 import felixDEV.fasoSang.dto.response.StatistiqueResponse;
 import felixDEV.fasoSang.model.enums.NiveauUrgence;
 import felixDEV.fasoSang.model.enums.StatutCampagne;
-import felixDEV.fasoSang.repository.BesoinUrgentRepository;
-import felixDEV.fasoSang.repository.CampagneRepository;
-import felixDEV.fasoSang.repository.CentreCollecteRepository;
-import felixDEV.fasoSang.repository.DonneurRepository;
+import felixDEV.fasoSang.repository.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
@@ -19,6 +17,9 @@ import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
+// CORRECTION: transaction en lecture par defaut pour permettre le chargement
+// des relations LAZY pendant le mapping vers les DTO (open-in-view=false).
+@Transactional(readOnly = true)
 public class StatistiqueService {
 
     private final DonneurRepository donneurRepository;
@@ -43,9 +44,12 @@ public class StatistiqueService {
         long totalDonneurs = donneurRepository.count();
         long donneursDisponibles = donneurRepository.countByDisponibleTrue();
         List<Object[]> groupeCounts = donneurRepository.countByGroupeSanguin();
+        // AMÉLIORATION: renvoyer les codes lisibles ("A+", "O-"...) plutôt que les noms d'enum
         Map<String, Long> repartitionGroupe = new HashMap<>();
         for (Object[] result : groupeCounts) {
-            repartitionGroupe.put(result[0].toString(), (Long) result[1]);
+            String cle = result[0] instanceof felixDEV.fasoSang.model.enums.GroupeSanguin g
+                    ? g.getCode() : result[0].toString();
+            repartitionGroupe.put(cle, (Long) result[1]);
         }
 
         // Dons
@@ -54,14 +58,16 @@ public class StatistiqueService {
         long donsCetteSemaine = donRepository.countDonsBetween(debutSemaineDateTime, nowDateTime);
 
         // Campagnes
+        // CORRECTION: utiliser count() côté base plutôt que charger toutes les entités
         long totalCampagnes = campagneRepository.count();
-        long campagnesEnCours = campagneRepository.findByStatut(StatutCampagne.EN_COURS).size();
-        long campagnesPlanifiees = campagneRepository.findByStatut(StatutCampagne.PLANIFIEE).size();
-        long campagnesTerminees = campagneRepository.findByStatut(StatutCampagne.TERMINEE).size();
+        long campagnesEnCours = campagneRepository.countByStatut(StatutCampagne.EN_COURS);
+        long campagnesPlanifiees = campagneRepository.countByStatut(StatutCampagne.PLANIFIEE);
+        long campagnesTerminees = campagneRepository.countByStatut(StatutCampagne.TERMINEE);
 
         // Besoins urgents
-        long besoinsUrgentsActifs = besoinUrgentRepository.findByActifTrue().size();
-        long besoinsUrgentsCritiques = besoinUrgentRepository.findByUrgenceAndActifTrue(NiveauUrgence.CRITIQUE.name()).size();
+        // CORRECTION: le repository attendait un String alors que le champ est un enum
+        long besoinsUrgentsActifs = besoinUrgentRepository.countByActifTrue();
+        long besoinsUrgentsCritiques = besoinUrgentRepository.countByUrgenceAndActifTrue(NiveauUrgence.CRITIQUE);
 
         // Centres
         long totalCentres = centreCollecteRepository.count();

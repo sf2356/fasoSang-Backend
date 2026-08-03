@@ -17,10 +17,43 @@ import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
+// CORRECTION: transaction en lecture par defaut pour permettre le chargement
+// des relations LAZY pendant le mapping vers les DTO (open-in-view=false).
+@Transactional(readOnly = true)
 public class CampagneService {
 
     private final CampagneRepository campagneRepository;
     private final CentreCollecteRepository centreCollecteRepository;
+    private final felixDEV.fasoSang.repository.DonRepository donRepository;
+    private final felixDEV.fasoSang.repository.DonneurRepository donneurRepository;
+    private final NotificationService notificationService;
+
+    /**
+     * AJOUT (exigence du sujet "Rappels de campagnes"): envoie un rappel
+     * (notification + email) aux donneurs éligibles pour une campagne.
+     * Le service NotificationService.notifierRappelCampagne existait mais
+     * n'était appelé nulle part — les rappels étaient donc impossibles.
+     * @return nombre de donneurs notifiés
+     */
+    @Transactional
+    public int envoyerRappel(Long campagneId) {
+        Campagne campagne = campagneRepository.findById(campagneId)
+                .orElseThrow(() -> new ResourceNotFoundException("Campagne non trouvée avec l'ID: " + campagneId));
+
+        if (campagne.getStatut() == StatutCampagne.TERMINEE || campagne.getStatut() == StatutCampagne.ANNULEE) {
+            throw new IllegalStateException("Impossible d'envoyer un rappel pour une campagne " +
+                    campagne.getStatut().getLabel());
+        }
+
+        // Donneurs éligibles au don (disponibles et hors délai de 3 mois)
+        List<felixDEV.fasoSang.model.Donneur> donneurs =
+                donneurRepository.findDonneursDisponiblesPourDon(java.time.LocalDate.now().minusMonths(3));
+
+        if (!donneurs.isEmpty()) {
+            notificationService.notifierRappelCampagne(donneurs, campagne);
+        }
+        return donneurs.size();
+    }
 
     /**
      * Crée une nouvelle campagne
@@ -163,7 +196,7 @@ public class CampagneService {
      * Compte le nombre de campagnes par statut
      */
     public long countCampagnesByStatut(StatutCampagne statut) {
-        return campagneRepository.findByStatut(statut).size();
+        return campagneRepository.countByStatut(statut);
     }
 
     /**
@@ -180,6 +213,8 @@ public class CampagneService {
                 .dateFin(campagne.getDateFin())
                 .lieu(campagne.getLieu())
                 .objectif(campagne.getObjectif())
+                // CORRECTION: donneursEnregistres n'était jamais renseigné dans la réponse
+                .donneursEnregistres((int) donRepository.countByCampagneId(campagne.getId()))
                 .statut(campagne.getStatut())
                 .dateCreation(campagne.getDateCreation())
                 .build();

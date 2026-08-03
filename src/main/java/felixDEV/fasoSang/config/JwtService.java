@@ -2,7 +2,6 @@ package felixDEV.fasoSang.config;
 
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
-import io.jsonwebtoken.SignatureAlgorithm;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -55,13 +54,15 @@ public class JwtService {
         return createToken(claims, userDetails.getUsername());
     }
 
+    // CORRECTION: setClaims/setSubject/signWith(Key, SignatureAlgorithm) sont
+    // dépréciés dans JJWT 0.12.x — on utilise la nouvelle API fluide.
     private String createToken(Map<String, Object> claims, String subject) {
         return Jwts.builder()
-                .setClaims(claims)
-                .setSubject(subject)
-                .setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + expiration))
-                .signWith(getSignKey(), SignatureAlgorithm.HS256)
+                .claims(claims)
+                .subject(subject)
+                .issuedAt(new Date(System.currentTimeMillis()))
+                .expiration(new Date(System.currentTimeMillis() + expiration))
+                .signWith(getSignKey(), Jwts.SIG.HS256)
                 .compact();
     }
 

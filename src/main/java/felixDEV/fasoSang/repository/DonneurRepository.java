@@ -15,6 +15,30 @@ public interface DonneurRepository extends JpaRepository<Donneur, Long> {
 
     List<Donneur> findByGroupeSanguin(GroupeSanguin groupeSanguin);
 
+    // CORRECTION: le profil donneur n'a plus le même ID que l'utilisateur
+    // (FK utilisateur_id). Ces méthodes permettent de retrouver le donneur
+    // à partir de l'utilisateur connecté.
+    java.util.Optional<Donneur> findByUtilisateurId(Long utilisateurId);
+    java.util.Optional<Donneur> findByUtilisateurEmail(String email);
+
+    // AJOUT (exigence du sujet): classification des donneurs par localité
+    List<Donneur> findByCommune(String commune);
+
+    @Query("SELECT d FROM Donneur d WHERE " +
+            "(:region IS NULL OR LOWER(d.region) = LOWER(:region)) AND " +
+            "(:province IS NULL OR LOWER(d.province) = LOWER(:province)) AND " +
+            "(:ville IS NULL OR LOWER(d.ville) = LOWER(:ville)) AND " +
+            "(:commune IS NULL OR LOWER(d.commune) = LOWER(:commune))")
+    List<Donneur> findByLocalite(
+            @Param("region") String region,
+            @Param("province") String province,
+            @Param("ville") String ville,
+            @Param("commune") String commune
+    );
+
+    @Query("SELECT d.region, COUNT(d) FROM Donneur d GROUP BY d.region")
+    List<Object[]> countByRegion();
+
     List<Donneur> findByRegion(String region);
 
     List<Donneur> findByProvince(String province);

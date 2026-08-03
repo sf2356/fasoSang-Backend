@@ -20,8 +20,10 @@ public class CentreCollecte {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @OneToOne
-    @JoinColumn(name = "id")
+    // CORRECTION: @JoinColumn(name = "id") entrait en conflit avec la clé primaire
+    // (colonne "id" mappée deux fois). On utilise une vraie colonne FK "utilisateur_id".
+    @OneToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "utilisateur_id", unique = true)
     private Utilisateur utilisateur;
 
     @Column(nullable = false, length = 100)

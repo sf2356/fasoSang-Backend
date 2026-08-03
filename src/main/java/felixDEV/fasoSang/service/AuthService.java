@@ -43,6 +43,24 @@ public class AuthService {
             throw new UnauthorizedException("Un utilisateur avec cet email existe déjà");
         }
 
+        // CORRECTION: sans ces contrôles, une inscription DONNEUR sans groupe
+        // sanguin / poids / date de naissance provoquait une erreur SQL 500
+        // (colonnes NOT NULL) au lieu d'un message clair.
+        Role role = request.getRole() != null ? request.getRole() : Role.DONNEUR;
+        if (role == Role.DONNEUR) {
+            if (request.getGroupeSanguin() == null)
+                throw new IllegalStateException("Le groupe sanguin est obligatoire pour un donneur");
+            if (request.getPoids() == null)
+                throw new IllegalStateException("Le poids est obligatoire pour un donneur");
+            if (request.getDateNaissance() == null)
+                throw new IllegalStateException("La date de naissance est obligatoire pour un donneur");
+        } else if (role == Role.CENTRE) {
+            if (request.getNomCentre() == null || request.getNomCentre().isBlank())
+                throw new IllegalStateException("Le nom du centre est obligatoire");
+            if (request.getAdresseCentre() == null || request.getAdresseCentre().isBlank())
+                throw new IllegalStateException("L'adresse du centre est obligatoire");
+        }
+
         // 2. Créer l'utilisateur
         Utilisateur utilisateur = Utilisateur.builder()
                 .email(request.getEmail())

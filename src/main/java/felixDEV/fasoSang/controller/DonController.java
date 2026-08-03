@@ -22,10 +22,10 @@ import java.util.Map;
 @RestController
 @RequestMapping("/dons")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class DonController {
 
     private final DonService donService;
+    private final felixDEV.fasoSang.service.DonneurService donneurService;
 
     // ====== Opérations CRUD ======
 
@@ -360,10 +360,10 @@ public class DonController {
     /**
      * Récupère l'ID du donneur à partir de l'utilisateur connecté
      */
+    // CORRECTION: l'ancienne version renvoyait toujours l'ID factice 1L,
+    // donc chaque donneur voyait l'historique du donneur n°1.
     private Long getDonneurIdFromCurrentUser() {
         String email = getCurrentUserEmail();
-        // Dans une implémentation réelle, on récupère le donneur via un service
-        // En attendant, on retourne un ID factice pour le test
-        return 1L;
+        return donneurService.getDonneurEntityByEmail(email).getId();
     }
 }

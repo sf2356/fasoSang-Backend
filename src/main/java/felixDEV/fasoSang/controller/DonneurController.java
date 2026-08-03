@@ -18,7 +18,6 @@ import java.util.List;
 @RestController
 @RequestMapping("/donneurs")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class DonneurController {
 
     private final DonneurService donneurService;
@@ -113,6 +112,44 @@ public class DonneurController {
                         .success(true)
                         .message("Donneurs trouvés: " + responses.size())
                         .data(responses)
+                        .timestamp(LocalDateTime.now().toString())
+                        .build());
+    }
+
+    /**
+     * AJOUT (exigence du sujet): classification / recherche des donneurs par
+     * localité (région, province, ville, commune). Tous les filtres sont optionnels.
+     * GET /api/donneurs/recherche/localite?region=Centre&ville=Ouagadougou
+     */
+    @GetMapping("/recherche/localite")
+    public ResponseEntity<ApiResponse<List<DonneurResponse>>> rechercherParLocalite(
+            @RequestParam(required = false) String region,
+            @RequestParam(required = false) String province,
+            @RequestParam(required = false) String ville,
+            @RequestParam(required = false) String commune) {
+
+        List<DonneurResponse> responses = donneurService.getDonneursByLocalite(region, province, ville, commune);
+
+        return ResponseEntity.ok(
+                ApiResponse.<List<DonneurResponse>>builder()
+                        .success(true)
+                        .message("Donneurs trouvés: " + responses.size())
+                        .data(responses)
+                        .timestamp(LocalDateTime.now().toString())
+                        .build());
+    }
+
+    /**
+     * AJOUT: répartition des donneurs par région
+     * GET /api/donneurs/repartition/region
+     */
+    @GetMapping("/repartition/region")
+    public ResponseEntity<ApiResponse<java.util.Map<String, Long>>> repartitionParRegion() {
+        return ResponseEntity.ok(
+                ApiResponse.<java.util.Map<String, Long>>builder()
+                        .success(true)
+                        .message("Répartition des donneurs par région")
+                        .data(donneurService.repartitionParRegion())
                         .timestamp(LocalDateTime.now().toString())
                         .build());
     }

@@ -20,10 +20,10 @@ import java.util.List;
 @RestController
 @RequestMapping("/besoins-urgents")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class BesoinUrgentController {
 
     private final BesoinUrgentService besoinUrgentService;
+    private final felixDEV.fasoSang.service.CentreCollecteService centreCollecteService;
 
     /**
      * Crée un besoin urgent
@@ -155,10 +155,12 @@ public class BesoinUrgentController {
     /**
      * Récupère l'ID du centre à partir de l'utilisateur connecté
      */
+    // CORRECTION: l'ancienne version renvoyait toujours l'ID factice 1L,
+    // donc tous les besoins urgents étaient rattachés au centre n°1.
+    // On résout maintenant le vrai centre du compte connecté.
     private Long getCentreIdFromCurrentUser() {
         Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
         String email = authentication.getName();
-        // Dans une implémentation réelle, on récupère le centre via un service
-        return 1L;
+        return centreCollecteService.getCentreEntityByEmail(email).getId();
     }
 }

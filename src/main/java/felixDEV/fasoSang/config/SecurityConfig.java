@@ -45,20 +45,35 @@ public class SecurityConfig {
                         // Public endpoints
                         .requestMatchers(HttpMethod.POST, "/auth/login", "/auth/register").permitAll()
                         .requestMatchers(HttpMethod.GET, "/auth/verify-email").permitAll()
+                        .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
 
-                        // Donneur endpoints
-                        .requestMatchers(HttpMethod.GET, "/donneurs/me").authenticated()
-                        .requestMatchers(HttpMethod.PUT, "/donneurs/me").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/donneurs/historique").authenticated()
-                        .requestMatchers(HttpMethod.GET, "/donneurs/recherche").hasAnyRole("ADMIN", "CENTRE")
+                        // CORRECTION des incohérences de l'ancienne config :
+                        // - "/donneurs/recherche" ne correspondait à aucun endpoint réel
+                        //   (les vrais chemins sont /donneurs/recherche/groupe et /recherche/localite)
+                        // - "/campagnes/**" et "/besoins-urgents/**" étaient réservés au rôle CENTRE,
+                        //   ce qui empêchait les DONNEURS de consulter les campagnes et alertes
+                        //   (fonctionnalités exigées par le sujet : Module Donneur / Module Alertes)
+                        // - "/centres/**" bloquait la consultation de la liste des centres
 
-                        // Centre endpoints
-                        .requestMatchers("/centres/**").hasRole("CENTRE")
-                        .requestMatchers("/campagnes/**").hasRole("CENTRE")
-                        .requestMatchers("/besoins-urgents/**").hasRole("CENTRE")
+                        // Recherche de donneurs : réservée aux centres et à l'admin
+                        .requestMatchers(HttpMethod.GET, "/donneurs/recherche/**").hasAnyRole("ADMIN", "CENTRE")
+                        .requestMatchers(HttpMethod.GET, "/donneurs/repartition/**").hasAnyRole("ADMIN", "CENTRE")
 
-                        // Admin endpoints
+                        // Écritures réservées aux centres/admin ; lecture ouverte aux connectés
+                        .requestMatchers(HttpMethod.POST, "/campagnes/**").hasAnyRole("CENTRE", "ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/campagnes/**").hasAnyRole("CENTRE", "ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/campagnes/**").hasAnyRole("CENTRE", "ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/campagnes/**").hasAnyRole("CENTRE", "ADMIN")
+
+                        .requestMatchers(HttpMethod.POST, "/besoins-urgents/**").hasAnyRole("CENTRE", "ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/besoins-urgents/**").hasAnyRole("CENTRE", "ADMIN")
+                        .requestMatchers(HttpMethod.DELETE, "/besoins-urgents/**").hasAnyRole("CENTRE", "ADMIN")
+
+                        .requestMatchers(HttpMethod.PUT, "/centres/**").hasAnyRole("CENTRE", "ADMIN")
+                        .requestMatchers(HttpMethod.PATCH, "/centres/**").hasAnyRole("CENTRE", "ADMIN")
+
+                        // Statistiques et administration
                         .requestMatchers("/admin/**").hasRole("ADMIN")
                         .requestMatchers("/statistiques/**").hasAnyRole("ADMIN", "CENTRE")
 
@@ -70,10 +85,15 @@ public class SecurityConfig {
 
         return http.build();
     }
+    // CORRECTION: les origines étaient codées en dur et ignoraient la propriété
+    // cors.allowed.origins du fichier application.properties.
+    @org.springframework.beans.factory.annotation.Value("${cors.allowed.origins:http://localhost:4200}")
+    private String allowedOrigins;
+
     @Bean
     public CorsConfigurationSource corsConfigurationSource() {
         CorsConfiguration configuration = new CorsConfiguration();
-        configuration.setAllowedOrigins(Arrays.asList("http://localhost:4200", "http://localhost:8100"));
+        configuration.setAllowedOrigins(Arrays.asList(allowedOrigins.split(",")));
         configuration.setAllowedMethods(Arrays.asList("GET", "POST", "PUT", "DELETE", "PATCH", "OPTIONS"));
         configuration.setAllowedHeaders(Arrays.asList("Authorization", "Content-Type", "X-Requested-With"));
         configuration.setAllowCredentials(true);

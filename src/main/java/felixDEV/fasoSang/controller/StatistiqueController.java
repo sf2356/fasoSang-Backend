@@ -14,7 +14,6 @@ import java.util.Map;
 @RestController
 @RequestMapping("/statistiques")
 @RequiredArgsConstructor
-@CrossOrigin(origins = "*")
 public class StatistiqueController {
 
     private final StatistiqueService statistiqueService;
