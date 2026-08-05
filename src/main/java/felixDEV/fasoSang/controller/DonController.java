@@ -6,6 +6,7 @@ import felixDEV.fasoSang.dto.response.DonResponse;
 import felixDEV.fasoSang.dto.response.DonStatistiqueResponse;
 import felixDEV.fasoSang.model.enums.StatutDon;
 import felixDEV.fasoSang.service.DonService;
+import felixDEV.fasoSang.service.DonneurService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -29,7 +30,7 @@ import java.util.Map;
 public class DonController {
 
     private final DonService donService;
-    private final felixDEV.fasoSang.service.DonneurService donneurService;
+    private final DonneurService donneurService;
 
     // ====== Opérations CRUD ======
 
